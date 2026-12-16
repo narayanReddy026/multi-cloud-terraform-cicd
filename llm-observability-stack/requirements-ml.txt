@@ -1,0 +1,5 @@
+# Optional: only needed for MODEL_MODE=huggingface (real model inference).
+# Kept out of requirements.txt so the default image stays small and fast.
+-r requirements.txt
+transformers==4.47.1
+torch==2.5.1

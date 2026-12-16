@@ -1,0 +1,55 @@
+# Full local stack: inference API + Prometheus + Grafana.
+#   docker compose up --build
+#   API        http://localhost:8000/health
+#   Prometheus http://localhost:9090
+#   Grafana    http://localhost:3000  (admin / admin, dashboard pre-provisioned)
+
+services:
+  api:
+    build: .
+    image: llm-observability-stack:latest
+    container_name: llm-api
+    environment:
+      MODEL_MODE: ${MODEL_MODE:-mock}
+      MODEL_NAME: ${MODEL_NAME:-distilgpt2}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ENVIRONMENT: local
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    container_name: llm-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: llm-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  prometheus-data:
+  grafana-data:

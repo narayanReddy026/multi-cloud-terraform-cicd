@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: llm-api-config
+  labels:
+    app: llm-api
+data:
+  MODEL_MODE: "mock" # set to "huggingface" (with requirements-ml image) for real inference
+  MODEL_NAME: "distilgpt2"
+  LOG_LEVEL: "INFO"
+  ENVIRONMENT: "production"
+  MAX_NEW_TOKENS: "128"
